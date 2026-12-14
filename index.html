@@ -27,7 +27,6 @@
       overflow: hidden;
     }
 
-    /* Ліва панель налаштувань */
     .sidebar {
       width: 340px;
       background: var(--bg-panel);
@@ -78,7 +77,7 @@
     }
 
     input[type="range"] { width: 130px; accent-color: var(--accent); }
-    select, input[type="text"] {
+    select {
       background: var(--bg-main);
       color: #fff;
       border: 1px solid var(--border);
@@ -104,13 +103,7 @@
     .btn-secondary:hover { background: #475569; }
     .btn-danger { background: #ef4444; padding: 4px 8px; font-size: 0.8rem; }
 
-    /* Список слайдів у меню */
-    .slides-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .slides-list { display: flex; flex-direction: column; gap: 8px; }
     .slide-item {
       background: var(--bg-main);
       padding: 8px 12px;
@@ -121,14 +114,7 @@
       font-size: 0.9rem;
     }
 
-    /* Робоча область */
-    .workspace {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
+    .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .topbar {
       height: 60px;
       background: var(--bg-panel);
@@ -139,11 +125,7 @@
       padding: 0 24px;
     }
 
-    .viewport-btns {
-      display: flex;
-      gap: 8px;
-    }
-
+    .viewport-btns { display: flex; gap: 8px; }
     .viewport-btn {
       background: var(--bg-main);
       color: var(--text-muted);
@@ -153,11 +135,7 @@
       cursor: pointer;
     }
 
-    .viewport-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
+    .viewport-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .stage {
       flex: 1;
@@ -183,7 +161,6 @@
     .preview-frame.theme-dark { background: #1e293b; color: #fff; }
     .preview-frame.theme-glass { background: linear-gradient(135deg, #e0e7ff, #f3e8ff); }
 
-    /* Стилі самого слайдера */
     .demo-slider-wrap { position: relative; width: 100%; }
     .demo-track {
       display: flex;
@@ -228,12 +205,7 @@
     .demo-prev { left: -16px; }
     .demo-next { right: -16px; }
 
-    .demo-dots {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 16px;
-    }
+    .demo-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
     .demo-dot {
       width: 10px;
       height: 10px;
@@ -245,11 +217,297 @@
     }
     .demo-dot.active { background: #3b82f6; width: 22px; border-radius: 5px; }
 
-    /* Модальне вікно коду */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.75);
       justify-content: center;
-      align
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--bg-panel);
+      width: 100%;
+      max-width: 750px;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    textarea {
+      width: 100%;
+      height: 360px;
+      background: #0b1120;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo"><span>CS</span> Carousel Studio</div>
+
+    <div class="control-group">
+      <h3>Сітка та вигляд</h3>
+      <div class="control-row">
+        <label>Карток на екрані: <b id="valCols">3</b></label>
+        <input type="range" id="inpCols" min="1" max="4" value="3">
+      </div>
+      <div class="control-row">
+        <label>Відступ (gap): <b id="valGap">20</b>px</label>
+        <input type="range" id="inpGap" min="0" max="40" step="4" value="20">
+      </div>
+      <div class="control-row">
+        <label>Заокруглення: <b id="valRadius">16</b>px</label>
+        <input type="range" id="inpRadius" min="0" max="32" step="2" value="16">
+      </div>
+      <div class="control-row">
+        <label>Тема оформлення</label>
+        <select id="inpTheme">
+          <option value="light">Світла</option>
+          <option value="dark">Темна</option>
+          <option value="glass">Градієнт</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h3>Навігація та рух</h3>
+      <div class="control-row">
+        <label>Стрілки навігації</label>
+        <input type="checkbox" id="inpArrows" checked>
+      </div>
+      <div class="control-row">
+        <label>Точки пагінації</label>
+        <input type="checkbox" id="inpDots" checked>
+      </div>
+      <div class="control-row">
+        <label>Автопрокрутка</label>
+        <input type="checkbox" id="inpAuto">
+      </div>
+      <div class="control-row">
+        <label>Інтервал: <b id="valSpeed">3</b>с</label>
+        <input type="range" id="inpSpeed" min="1" max="8" value="3">
+      </div>
+    </div>
+
+    <div class="control-group" style="border:none;">
+      <h3>Слайди (<span id="slidesCount">5</span>)</h3>
+      <div class="slides-list" id="slidesList"></div>
+      <button class="btn btn-secondary" id="addSlideBtn">+ Додати слайд</button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="viewport-btns">
+        <button class="viewport-btn active" data-width="1000px">Десктоп</button>
+        <button class="viewport-btn" data-width="680px">Планшет</button>
+        <button class="viewport-btn" data-width="380px">Телефон</button>
+      </div>
+      <button class="btn" id="exportBtn">Отримати код HTML</button>
+    </header>
+
+    <div class="stage">
+      <div class="preview-frame" id="previewFrame">
+        <div class="demo-slider-wrap" id="demoWrap">
+          <button class="demo-arrow demo-prev" id="demoPrev">&#10094;</button>
+          <div class="demo-track" id="demoTrack"></div>
+          <button class="demo-arrow demo-next" id="demoNext">&#10095;</button>
+          <div class="demo-dots" id="demoDots"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="codeModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Готовий код вашого слайдера</h3>
+        <button class="btn btn-secondary" id="closeModal">Закрити</button>
+      </div>
+      <textarea id="codeOutput" readonly></textarea>
+      <button class="btn" id="copyCodeBtn">Скопіювати в буфер обміну</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      cols: 3,
+      gap: 20,
+      radius: 16,
+      theme: 'light',
+      arrows: true,
+      dots: true,
+      auto: false,
+      speed: 3,
+      currentIndex: 0,
+      slides: [
+        { title: 'Швидка верстка', desc: 'Адаптивна карусель на чистому CSS Scroll Snap.', img: 'https://picsum.photos/seed/cs1/600/400' },
+        { title: 'Плавні свайпи', desc: 'Нативна підтримка жестів на сенсорних екранах.', img: 'https://picsum.photos/seed/cs2/600/400' },
+        { title: 'Нуль залежностей', desc: 'Працює без jQuery, Swiper чи важких бібліотек.', img: 'https://picsum.photos/seed/cs3/600/400' },
+        { title: 'Гнучка сітка', desc: 'Налаштовуйте кількість карток і відступи під себе.', img: 'https://picsum.photos/seed/cs4/600/400' },
+        { title: 'Автопрокрутка', desc: 'Розумна пауза при наведенні курсора користувача.', img: 'https://picsum.photos/seed/cs5/600/400' }
+      ]
+    };
+
+    let autoTimer = null;
+
+    const el = {
+      track: document.getElementById('demoTrack'),
+      dots: document.getElementById('demoDots'),
+      prev: document.getElementById('demoPrev'),
+      next: document.getElementById('demoNext'),
+      frame: document.getElementById('previewFrame'),
+      list: document.getElementById('slidesList'),
+      count: document.getElementById('slidesCount')
+    };
+
+    function render() {
+      el.frame.className = 'preview-frame theme-' + state.theme;
+      el.track.style.gap = state.gap + 'px';
+      el.prev.style.display = state.arrows ? 'block' : 'none';
+      el.next.style.display = state.arrows ? 'block' : 'none';
+      el.dots.style.display = state.dots ? 'flex' : 'none';
+
+      const cardWidth = `calc(${100 / state.cols}% - ${(state.gap * (state.cols - 1)) / state.cols}px)`;
+
+      el.track.innerHTML = state.slides.map(s => `
+        <div class="demo-card" style="flex: 0 0 ${cardWidth}; border-radius: ${state.radius}px;">
+          <img src="${s.img}" alt="${s.title}">
+          <div class="demo-card-body">
+            <div class="demo-card-title">${s.title}</div>
+            <div class="demo-card-desc">${s.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const maxIdx = Math.max(0, state.slides.length - state.cols);
+      if (state.currentIndex > maxIdx) state.currentIndex = maxIdx;
+
+      el.dots.innerHTML = '';
+      for (let i = 0; i <= maxIdx; i++) {
+        const d = document.createElement('button');
+        d.className = 'demo-dot' + (i === state.currentIndex ? ' active' : '');
+        d.onclick = () => goTo(i);
+        el.dots.appendChild(d);
+      }
+
+      el.count.textContent = state.slides.length;
+      el.list.innerHTML = state.slides.map((s, i) => `
+        <div class="slide-item">
+          <span>${i + 1}. ${s.title}</span>
+          ${state.slides.length > 1 ? `<button class="btn btn-danger" onclick="removeSlide(${i})">✕</button>` : ''}
+        </div>
+      `).join('');
+
+      setupAutoplay();
+    }
+
+    function goTo(idx) {
+      const maxIdx = Math.max(0, state.slides.length - state.cols);
+      if (idx > maxIdx) idx = 0;
+      if (idx < 0) idx = maxIdx;
+      state.currentIndex = idx;
+
+      const card = el.track.children[0];
+      if (card) {
+        el.track.scrollTo({ left: (card.offsetWidth + state.gap) * idx, behavior: 'smooth' });
+      }
+      Array.from(el.dots.children).forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    function setupAutoplay() {
+      clearInterval(autoTimer);
+      if (state.auto) {
+        autoTimer = setInterval(() => goTo(state.currentIndex + 1), state.speed * 1000);
+      }
+    }
+
+    window.removeSlide = (i) => {
+      state.slides.splice(i, 1);
+      render();
+    };
+
+    document.getElementById('addSlideBtn').onclick = () => {
+      const n = state.slides.length + 1;
+      state.slides.push({
+        title: `Новий слайд №${n}`,
+        desc: 'Опис нової картки, доданої в конструкторі.',
+        img: `https://picsum.photos/seed/cs${n + 10}/600/400`
+      });
+      render();
+    };
+
+    el.prev.onclick = () => goTo(state.currentIndex - 1);
+    el.next.onclick = () => goTo(state.currentIndex + 1);
+
+    const bindRange = (id, key, labelId) => {
+      document.getElementById(id).oninput = (e) => {
+        state[key] = Number(e.target.value);
+        document.getElementById(labelId).textContent = state[key];
+        render();
+      };
+    };
+    bindRange('inpCols', 'cols', 'valCols');
+    bindRange('inpGap', 'gap', 'valGap');
+    bindRange('inpRadius', 'radius', 'valRadius');
+    bindRange('inpSpeed', 'speed', 'valSpeed');
+
+    document.getElementById('inpTheme').onchange = (e) => { state.theme = e.target.value; render(); };
+    document.getElementById('inpArrows').onchange = (e) => { state.arrows = e.target.checked; render(); };
+    document.getElementById('inpDots').onchange = (e) => { state.dots = e.target.checked; render(); };
+    document.getElementById('inpAuto').onchange = (e) => { state.auto = e.target.checked; render(); };
+
+    document.querySelectorAll('.viewport-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.viewport-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        el.frame.style.maxWidth = btn.dataset.width;
+      };
+    });
+
+    document.getElementById('exportBtn').onclick = () => {
+      const calcW = `calc(${100 / state.cols}% - ${(state.gap * (state.cols - 1)) / state.cols}px)`;
+      const exported = `<!-- Згенеровано в Carousel Studio -->
+<style>
+  .cs-wrap { position: relative; max-width: 1100px; margin: 0 auto; font-family: sans-serif; }
+  .cs-track { display: flex; gap: ${state.gap}px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .cs-track::-webkit-scrollbar { display: none; }
+  .cs-slide { flex: 0 0 ${calcW}; scroll-snap-align: start; border-radius: ${state.radius}px; overflow: hidden; background: ${state.theme === 'dark' ? '#0f172a' : '#fff'}; color: ${state.theme === 'dark' ? '#fff' : '#1e293b'}; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .cs-slide img { width: 100%; height: 200px; object-fit: cover; }
+  .cs-body { padding: 16px; }
+  @media (max-width: 768px) { .cs-slide { flex: 0 0 100%; } }
+</style>
+<div class="cs-wrap">
+  <div class="cs-track" id="csTrack">
+${state.slides.map(s => `    <div class="cs-slide"><img src="${s.img}" alt=""><div class="cs-body"><h3>${s.title}</h3><p>${s.desc}</p></div></div>`).join('\n')}
+  </div>
+</div>`;
+      document.getElementById('codeOutput').value = exported;
+      document.getElementById('codeModal').classList.add('open');
+    };
+
+    document.getElementById('closeModal').onclick = () => document.getElementById('codeModal').classList.remove('open');
+    document.getElementById('copyCodeBtn').onclick = () => {
+      const ta = document.getElementById('codeOutput');
+      ta.select();
+      navigator.clipboard.writeText(ta.value);
+      document.getElementById('copyCodeBtn').textContent = 'Скопійовано!';
+      setTimeout(() => document.getElementById('copyCodeBtn').textContent = 'Скопіювати в буфер обміну', 2000);
+    };
+
+    render();
+  </script>
+</body>
+</html>
